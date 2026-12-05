@@ -1,6 +1,6 @@
 dofile("TankParts.lua")
 dofile("$SURVIVAL_DATA/Scripts/util.lua")
-dofile("shellDB.lua")
+dofile("hit.lua")
 dofile("utils.lua")
 dofile("SCS.lua")
 
@@ -62,7 +62,7 @@ function ShellTool:sv_createShell(data)
     local id = #self.projectiles + 1
 
     local shellData = {
-        onHit = OnHit[ammo.onHit],
+        onHit = Hit[ammo.onHit],
         pos = data.pos,
         vel = data.vel,
         mass = ammo.mass,

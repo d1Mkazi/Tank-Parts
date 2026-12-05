@@ -13,11 +13,59 @@ local function getAngle(result)
     return math.floor((math.deg(math.acos(result.directionWorld:dot(result.normalWorld) / result.directionWorld:length() * result.normalLocal:length())) % 90) + 0.5)
 end
 
+---@deprecated Use `getResistance`
 ---@param base number base durability of the block/shape
 ---@param angle number hit angle
 ---@return number
 local function getDurability(base, angle)
     return base + (base * 0.5 * math.cos(math.rad(angle)))
+end
+
+--[[
+    Precalculated.
+
+    For mass used x-o-meter from The Modpack.
+    Y stands for MASS, X stands for WEIGHT in UI
+    y(x) = y(1) * ((3 + ((x - 1) % 3)) * pow(2, floor((x - 1) / 3.0f)) - 2)
+    y(1) = 1.953125
+
+    Here's the catch:
+        Let's say we have step d = y(1)
+        x = [2, 4)  : d = y(1) * 1
+        x = [5, 7)  : d = y(1) * 2
+        x = [7, 10] : d = y(1) * 4
+
+    Therefore, real density
+    p(x) = y(x)
+    (volume = 1 is used in calculation)
+
+    Stored as
+    [ UI density (weight) ] = real density p(x)
+--]]
+local _density = {
+    [1] = 125,
+    [2] = 250,
+    [3] = 375,
+    [4] = 500,
+    [5] = 750,
+    [6] = 1000,
+    [7] = 1250,
+    [8] = 1750,
+    [9] = 2250,
+    [10] = 2750
+}
+---@param uuid Uuid shape
+local function getDensity(uuid)
+    -- mass(1) = 1.953125
+    --local mass = 1.953125 * ((3 + ((rating - 1) % 3)) * math.pow(2, math.floor((rating - 1) / 3.0)) - 2)
+    return _density[sm.item.getDensityRating(uuid)]
+end
+
+---@param shape Shape
+---@param angle number angle to normal (degrees)
+---@return number # resistance energy
+local function getResistance(shape, angle)
+    return 1
 end
 
 ---@param vel Vec3 velocity (direction)
@@ -77,7 +125,28 @@ OnHit = {
                     return
                 end
             end
-            durability = sm.item.getQualityLevel(shape.uuid) or 1
+
+            local density = getDensity(shape.uuid)
+            durability = sm.item.getQualityLevel(shape.uuid)
+            --[[
+            local _dur = sm.item.getDurabilityRating(shape.uuid) -- testing...
+
+            if durability ~= _dur then
+                print(("Durability != Quality! (Q %d; D %d)"):format(durability, _dur))
+            end
+            durability = durability or 1
+
+            if true then -- ENERGY TEST
+                local rating = sm.item.getDensityRating(shape.uuid)
+                local sizes = sm.item.getShapeSize(shape.uuid) * 0.25
+                local volume = sizes.x * sizes.y * sizes.z
+                local mass = rating * volume
+                local energy = 1
+                print(("Durability: %.2f; Density Rating: %.2f; Volume: %.2f; Mass: %.2f; Energy: %.2f"):format(durability, rating, volume, mass, energy))
+                print(("Density: %g cuw/m^3"):format(getDensity(shape.uuid)))
+            end
+            ]]--
+
             --if angle <= data.maxAngle then
             if false then -- BUGPLUG
                 print("[TANK PARTS] RICOCHET")
@@ -150,7 +219,7 @@ OnHit = {
             data.alive = false
             return
         else
-            print("[TANK PARTS] HIT UNHANDLED TARGET", raycastTarget)
+            --print("[TANK PARTS] HIT UNHANDLED TARGET", raycastTarget)
             sm.log.error("[TANK PARTS] HIT UNHANDLED TARGET", raycastTarget)
             data.alive = false
             return
@@ -315,6 +384,7 @@ OnHit = {
         data.alive = false
     end,
 }
+Hit = OnHit
 
 -- Explosion functions
 
