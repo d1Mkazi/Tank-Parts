@@ -248,7 +248,6 @@ function ShellTool:client_onFixedUpdate(dt)
             if proj.pos.z < MINIMAL_HEIGHT then
                 self:cl_destroyShell(k)
             elseif not proj.hit then
-
                 local newPos = proj.pos + proj.vel * dt
                 local hit, result = raycast(proj.pos, newPos)
                 if hit then
@@ -258,10 +257,10 @@ function ShellTool:client_onFixedUpdate(dt)
                 proj.pos = newPos
 
                 local vel = proj.vel -- proj.vel - wind.vel
-                local dragForce = vel * -0.5 * 1.225 * proj.resistance * vel:length()
-                local downForce = sm.vec3.new(0, 0, proj.mass * g * dt)
-                local totalForce = dragForce + downForce
-                local acceleration = totalForce / proj.mass
+                local Fdrag = vel * -0.5 * 1.225 * proj.resistance * vel:length()
+                local Fdown = sm.vec3.new(0, 0, -proj.mass * g)
+                local Fnet = Fdrag + Fdown
+                local acceleration = Fnet / proj.mass
 
                 proj.vel = proj.vel + acceleration * dt
                 --[[
