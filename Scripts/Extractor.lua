@@ -1,5 +1,5 @@
 dofile("$SURVIVAL_DATA/Scripts/util.lua")
-dofile("shellDB.lua")
+--dofile("shellDB.lua")
 dofile("utils.lua")
 dofile("localization.lua")
 

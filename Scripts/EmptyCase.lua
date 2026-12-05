@@ -1,5 +1,3 @@
-dofile("utils.lua")
-
 ---@class EmptyCase : ShapeClass
 EmptyCase = class()
 

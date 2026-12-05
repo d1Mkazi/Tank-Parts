@@ -1,4 +1,4 @@
-dofile("shellDB.lua")
+--dofile("shellDB.lua")
 dofile("utils.lua")
 dofile("localization.lua")
 
@@ -70,7 +70,7 @@ end
 
 function Breech:server_onRefresh()
     self:init()
-    print("[DEBUG: Breech] Reloaded")
+    print("[TANK PARTS] (Server) Breech reloaded")
 end
 
 function Breech:init()
