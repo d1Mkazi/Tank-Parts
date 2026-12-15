@@ -41,6 +41,8 @@ end
 
     Stored as
     [ UI density (weight) ] = real density p(x)
+
+    kg / block
 --]]
 local _density = {
     [1] = 125,
@@ -99,7 +101,7 @@ OnHit = {
         end
         local dir = data.dir
 
-        local durability = 0
+        --local durability = 0
 
         local raycastTarget = result.type
         if not result.valid then
@@ -126,55 +128,67 @@ OnHit = {
                 end
             end
 
+
             local density = getDensity(shape.uuid)
-            durability = sm.item.getQualityLevel(shape.uuid)
+            local durability = sm.item.getQualityLevel(shape.uuid)
+
+            local size = sm.item.getShapeSize(shape.uuid)
+            print("Name: \""..sm.shape.getShapeTitle(shape.uuid).."\"")
+            print(("{ DENS: %s, DUR: %s }"):format(density, durability))
+
+            local volume = size.x * size.y * size.z
+            print(("Sizes: (%s, %s, %s) | Volume: %s block3"):format(size.x, size.y, size.z, volume))
+
+            local at = shape:getAt()
+            print(("At: (%s, %s, %s)"):format(at.x, at.y, at.z))
+
+            local resistance = 0
+            resistance = density * volume * durability * 0.3
+            print(("Resistance: %s"):format(resistance))
+
             --[[
-            local _dur = sm.item.getDurabilityRating(shape.uuid) -- testing...
+            --
+            --  p = E / (S * d)
+            --      E - Energy
+            --      S - Surface
+            --      d - Stop distance
+            --
+            --]]
 
-            if durability ~= _dur then
-                print(("Durability != Quality! (Q %d; D %d)"):format(durability, _dur))
-            end
-            durability = durability or 1
+            local shellEnergy = data.mass * data.vel:length2() * 0.5 * data.area
+            print(("Shell Mass: %s | DENS: %s | SPEED: %s"):format(data.mass, data.density, data.vel:length()))
+            print(("Shell Energy: %s"):format(shellEnergy))
+            print(("Can break: %s"):format(shellEnergy / resistance))
 
-            if true then -- ENERGY TEST
-                local rating = sm.item.getDensityRating(shape.uuid)
-                local sizes = sm.item.getShapeSize(shape.uuid) * 0.25
-                local volume = sizes.x * sizes.y * sizes.z
-                local mass = rating * volume
-                local energy = 1
-                print(("Durability: %.2f; Density Rating: %.2f; Volume: %.2f; Mass: %.2f; Energy: %.2f"):format(durability, rating, volume, mass, energy))
-                print(("Density: %g cuw/m^3"):format(getDensity(shape.uuid)))
-            end
-            ]]--
+            data.alive = false
+            return
 
-            --if angle <= data.maxAngle then
-            if false then -- BUGPLUG
-                print("[TANK PARTS] RICOCHET")
-                data.vel = doRicochet(vel, result.normalWorld)
-                data.dir = data.vel:normalize() / 4
-                --data.penetrationCapacity = data.penetrationCapacity - durability * 0.2 -- BUGPLUG
-                data.alive = true
-                explode(pos, 1, 0.1, 1, 1, "Shell - NoPenetration", nil, { CAE_Volume = 4, CAE_Pitch = 5 })
-                return
-            end
-            durability = getDurability(durability, angle)
-            print("[TANK PARTS] DURALITY:", durability, "/", data.maxDurability, "| Capacity:", data.penetrationCapacity)
 
-            --if durability > data.maxDurability or durability > data.penetrationCapacity then
-            if false then -- BUGPLUG
-                print("[TANK PARTS] TOO DURAB BLOCK HIT")
-                shrapnelExplosion(pos - dir * 0.5, vel, 5, 5, 35, true)
-                explode(pos, 1, 0.1, 1, 1, "Shell - NoPenetration", nil, { CAE_Volume = 6, CAE_Pitch = 0.7 })
-                data.alive = false
-                return
-            else
-                if shape.isBlock then
-                    local targetLocalPosition = shape:getClosestBlockLocalPosition(pos)
-                    shape:destroyBlock(targetLocalPosition, sm.vec3.one())
-                else
-                    shape:destroyPart(0)
-                end
-            end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         elseif raycastTarget == "joint" then
             local joint = result:getJoint()
@@ -1000,3 +1014,33 @@ ShellList = {
         },
     },
 }
+            --[[
+            --if angle <= data.maxAngle then
+            if false then -- BUGPLUG
+                print("[TANK PARTS] RICOCHET")
+                data.vel = doRicochet(vel, result.normalWorld)
+                data.dir = data.vel:normalize() / 4
+                --data.penetrationCapacity = data.penetrationCapacity - durability * 0.2 -- BUGPLUG
+                data.alive = true
+                explode(pos, 1, 0.1, 1, 1, "Shell - NoPenetration", nil, { CAE_Volume = 4, CAE_Pitch = 5 })
+                return
+            end
+            durability = getDurability(durability, angle)
+            print("[TANK PARTS] DURALITY:", durability, "/", data.maxDurability, "| Capacity:", data.penetrationCapacity)
+
+            --if durability > data.maxDurability or durability > data.penetrationCapacity then
+            if false then -- BUGPLUG
+                print("[TANK PARTS] TOO DURAB BLOCK HIT")
+                shrapnelExplosion(pos - dir * 0.5, vel, 5, 5, 35, true)
+                explode(pos, 1, 0.1, 1, 1, "Shell - NoPenetration", nil, { CAE_Volume = 6, CAE_Pitch = 0.7 })
+                data.alive = false
+                return
+            else
+                if shape.isBlock then
+                    local targetLocalPosition = shape:getClosestBlockLocalPosition(pos)
+                    shape:destroyBlock(targetLocalPosition, sm.vec3.one())
+                else
+                    shape:destroyPart(0)
+                end
+            end
+            ]]--

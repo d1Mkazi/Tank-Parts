@@ -18,6 +18,7 @@ sm.TankParts = {
             caliber = "number",
             area = "number",
             resistance = "number",
+            density = "number",
             bullet = "Uuid"
             --density = "number"
         }

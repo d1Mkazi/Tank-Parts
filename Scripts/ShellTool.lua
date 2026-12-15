@@ -50,6 +50,7 @@ end
 ---@field area number cross section area
 ---@field mass number
 ---@field bullet Uuid
+---@field density number
 
 ---@class ShellData
 ---@field ammoData AmmoData
@@ -70,6 +71,7 @@ function ShellTool:sv_createShell(data)
         type = ammo.type,
         caliber = ammo.caliber,
         resistance = ammo.resistance,
+        density = ammo.density
     }
 
     self.projectiles[id] = shellData
@@ -241,7 +243,7 @@ function ShellTool:client_onUpdate(dt)
 end
 
 function ShellTool:client_onFixedUpdate(dt)
-    dt = dt / 100
+    --dt = dt / 10
 
     if self.projectiles ~= nil then
         for k, proj in pairs(self.projectiles) do
